@@ -1,0 +1,45 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Aura",
+  "version": "0.1.0",
+  "identifier": "eu.szebyy.dev",
+  "build": {
+    "frontendDist": "../src"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Aura",
+        "width": 1320,
+        "height": 820,
+        "minWidth": 680,
+        "minHeight": 480,
+        "center": true,
+        "decorations": false,
+        "shadow": true,
+        "backgroundColor": "#070708",
+        "additionalBrowserArgs": "--disable-features=AudioServiceOutOfProcess,IsolateOrigins,site-per-process,Translate,TranslateUI,BackForwardCache,MediaRouter,OptimizationHints,AutofillServerCommunication,CalculateNativeWinOcclusion --disable-background-networking --disable-component-update --disable-domain-reliability --disable-sync --disable-extensions --disable-default-apps --disable-breakpad --disable-spell-checking --renderer-process-limit=1 --js-flags=--max-old-space-size=64"
+      }
+    ],
+    "security": {
+      "csp": null,
+      "assetProtocol": {
+        "enable": true,
+        "scope": ["**"]
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}

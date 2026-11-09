@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aura</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="/main.js" defer></script>
+  </head>
+
+  <body>
+    <div class="app" id="app">
+      <!-- ───────────── Sidebar ───────────── -->
+      <aside class="sidebar">
+        <div class="brand" id="brand" data-tauri-drag-region>
+          <div class="brand-glow"></div>
+          <div class="brand-logo">
+            <svg viewBox="0 0 40 40" class="logo-svg">
+              <circle cx="20" cy="20" r="16" class="lr1" />
+              <circle cx="20" cy="20" r="10" class="lr2" />
+              <circle cx="20" cy="20" r="4" class="lr3" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-name">Aura</div>
+            <div class="brand-chip" id="brandChip"><span class="chip-dot"></span><span id="brandChipText">Library</span></div>
+          </div>
+        </div>
+
+        <div class="tabs" id="libTabs">
+          <button data-tab="playlists" class="active">Playlists</button>
+          <button data-tab="albums">Albums</button>
+          <button data-tab="artists">Artists</button>
+          <span class="tab-ink"></span>
+        </div>
+
+        <div class="lib-list" id="libList"></div>
+
+        <div class="side-foot">
+          <button class="icon-btn" id="settingsBtn" data-tip="Settings"></button>
+          <button class="icon-btn" id="sortBtn" data-tip="Sort"></button>
+          <button class="icon-btn" id="newPlaylistBtn" data-tip="New playlist"></button>
+        </div>
+      </aside>
+
+      <!-- ───────────── Main ───────────── -->
+      <main class="main">
+        <div class="ambient" id="ambient"><canvas class="amb-canvas" id="ambCanvas" width="56" height="40"></canvas><div class="amb-light"></div></div>
+        <header class="topbar" id="topbar" data-tauri-drag-region>
+          <div class="nav-btns">
+            <button class="icon-btn round" id="navBack" data-tip="Back"></button>
+            <button class="icon-btn round" id="navFwd" data-tip="Forward"></button>
+            <button class="icon-btn round" id="navHome" data-tip="Home"></button>
+          </div>
+          <div class="mini-head" id="miniHead"><button class="mini-play" id="miniPlay"></button><span id="miniTitle"></span></div>
+          <label class="search" id="searchBox">
+            <span class="search-ic"></span>
+            <input id="search" placeholder="Search YouTube Music, tracks, artists, or albums..." autocomplete="off" spellcheck="false" />
+            <kbd>Ctrl K</kbd>
+          </label>
+          <div class="top-right">
+            <div class="seg" id="sourceSeg">
+              <button data-src="all" class="active">All</button>
+              <button data-src="yt">YouTube</button>
+              <button data-src="local">Local</button>
+              <span class="seg-ink"></span>
+            </div>
+          </div>
+        </header>
+        <div class="scroller" id="scroller"><div class="view" id="view"></div></div>
+      </main>
+
+      <!-- ───────────── Right panel ───────────── -->
+      <aside class="right" id="right">
+        <div class="np" id="np">
+          <div class="np-toolbar">
+            <div class="np-tools-l">
+              <button class="lyr-tool" id="lyrEditBtn" data-tip="Edit lyrics"></button>
+              <button class="lyr-tool" id="lyrSyncBtn" data-tip="Lyrics offset"></button>
+              <button class="lyr-tool" id="lyrRomBtn" data-tip="Romanize lyrics"></button>
+              <button class="lyr-tool" id="lyrFsBtn" data-tip="Full screen"></button>
+            </div>
+            <div class="np-tools-r">
+              <button class="lyr-pill" id="lyrModeBtn" data-tip="Sync mode">Word</button>
+              <button class="lyr-tool" id="npQueueToggleBtn" data-tip="Switch to Queue"></button>
+              <button class="lyr-tool" id="npCloseBtn" data-tip="Close panel"></button>
+            </div>
+          </div>
+          <div class="np-art-wrap">
+            <canvas class="np-glow" id="npGlow" width="32" height="32"></canvas>
+            <div class="np-art img-stack" id="npArt"></div>
+          </div>
+          <div class="np-meta">
+            <div class="np-title marquee" id="npTitle"><span>Nothing playing</span></div>
+            <div class="np-artist-row">
+              <span class="e-badge" id="npExplicit">E</span>
+              <span class="np-artist" id="npArtist">Pick something you love</span>
+            </div>
+          </div>
+          <div class="np-lyrics" id="npLyrics">
+            <div class="lyr-empty">Play a song to see synchronized lyrics</div>
+          </div>
+          <div class="np-queue-sec" id="npQueueSec" hidden>
+            <div class="np-sec-head"><span>Next up</span><button class="link-btn" id="openQueue">Open queue</button></div>
+            <div class="np-queue" id="npQueue"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ───────────── Player bar ───────────── -->
+      <footer class="player" id="player">
+        <div class="p-left">
+          <button class="p-art img-stack" id="pArt" data-tip="Full screen"></button>
+          <div class="p-meta">
+            <div class="p-title" id="pTitle">Nothing playing</div>
+            <div class="p-artist" id="pArtist">—</div>
+          </div>
+          <button class="icon-btn like-btn" id="pLike" data-tip="Like"></button>
+        </div>
+
+        <div class="p-center">
+          <div class="p-controls">
+            <button class="icon-btn toggle" data-act="shuffle" data-tip="Shuffle"></button>
+            <button class="icon-btn" data-act="prev" data-tip="Previous"></button>
+            <button class="play-btn" data-act="toggle" data-tip="Play"></button>
+            <button class="icon-btn" data-act="next" data-tip="Next"></button>
+            <button class="icon-btn toggle repeat" data-act="repeat" data-tip="Repeat"></button>
+          </div>
+          <div class="p-progress">
+            <span class="t-cur">0:00</span>
+            <div class="slider seekbar" id="seek"><div class="s-track"><div class="s-fill"></div></div><div class="s-thumb"></div><div class="s-tip">0:00</div></div>
+            <span class="t-dur">0:00</span>
+          </div>
+        </div>
+
+        <div class="p-right">
+          <button class="icon-btn" id="queueBtn" data-tip="Queue"></button>
+          <button class="icon-btn" id="lyricsBtn" data-tip="Lyrics"></button>
+          <button class="icon-btn" id="fsBtn" data-tip="Full screen"></button>
+          <div class="vol-wrap">
+            <button class="icon-btn" id="muteBtn" data-tip="Mute"></button>
+            <div class="slider volbar" id="vol"><div class="s-track"><div class="s-fill"></div></div><div class="s-thumb"></div></div>
+          </div>
+          <button class="icon-btn" id="rightBtn" data-tip="Toggle panel"></button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- window controls -->
+    <div class="win-btns" id="winBtns">
+      <button id="winMin" aria-label="Minimize"></button>
+      <button id="winMax" aria-label="Maximize"></button>
+      <button id="winClose" class="close" aria-label="Close"></button>
+    </div>
+
+    <!-- ───────────── Full screen ───────────── -->
+    <div class="fs" id="fs">
+      <div class="fs-bg">
+        <canvas class="fs-bg-canvas" id="fsBg" width="64" height="40"></canvas>
+      </div>
+
+      <div class="fs-top" data-tauri-drag-region>
+        <div class="fs-top-l">
+          <button class="icon-btn round" id="fsClose" data-tip="Close (Esc)"></button>
+          <div class="fs-quality" id="fsQuality">
+            <span class="q-dot"></span>
+            <span id="fsQualityText">YOUTUBE MUSIC · HQ AUDIO</span>
+          </div>
+        </div>
+
+        <div class="fs-top-c">
+          <span class="fs-kicker" id="fsKicker">Playing from your library</span>
+          <span class="fs-pos-badge" id="fsPosBadge">Track 1 of 1</span>
+        </div>
+
+        <div class="fs-top-r">
+          <button class="lyr-tool" id="fsRomBtn" data-tip="Romanize lyrics"></button>
+          <button class="lyr-pill" id="fsWordBtn" data-tip="Sync mode">Word</button>
+          <div class="fs-tabs" id="fsTabs">
+            <button data-fstab="lyrics" class="active">Lyrics</button>
+            <button data-fstab="queue">Queue</button>
+            <button data-fstab="related">Related &amp; Info</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="fs-inner">
+        <!-- Left column: Artwork, Track Details, Transport, Volume & Up Next -->
+        <div class="fs-left">
+          <div class="fs-art-stage">
+            <div class="fs-art img-stack" id="fsArt"></div>
+            <div class="fs-tags" id="fsTags">
+              <span class="fs-tag" id="fsSourceTag">YouTube Music</span>
+              <span class="fs-tag" id="fsDurTag">0:00</span>
+            </div>
+          </div>
+
+          <div class="fs-info">
+            <div class="fs-head-row">
+              <div class="fs-titles">
+                <div class="fs-title" id="fsTitle">Nothing playing</div>
+                <div class="fs-artist-row">
+                  <span class="e-badge">E</span>
+                  <span class="fs-artist" id="fsArtist">—</span>
+                </div>
+              </div>
+              <div class="fs-quick-acts">
+                <button class="icon-btn like-btn" id="fsLike" data-tip="Like"></button>
+                <button class="icon-btn" id="fsAddPl" data-tip="Add to playlist"></button>
+                <button class="icon-btn" id="fsMore" data-tip="More options"></button>
+              </div>
+            </div>
+
+            <div class="fs-progress">
+              <div class="slider seekbar big" id="fsSeek"><div class="s-track"><div class="s-fill"></div></div><div class="s-thumb"></div><div class="s-tip">0:00</div></div>
+              <div class="fs-times">
+                <span class="t-cur">0:00</span>
+                <span class="fs-codec-lbl" id="fsCodecLbl">STEREO · 48kHz</span>
+                <span class="t-dur">0:00</span>
+              </div>
+            </div>
+
+            <div class="fs-controls">
+              <button class="icon-btn toggle" data-act="shuffle" data-tip="Shuffle"></button>
+              <button class="icon-btn lg" data-act="prev" data-tip="Previous"></button>
+              <button class="play-btn xl" data-act="toggle" data-tip="Play"></button>
+              <button class="icon-btn lg" data-act="next" data-tip="Next"></button>
+              <button class="icon-btn toggle repeat" data-act="repeat" data-tip="Repeat"></button>
+            </div>
+
+            <div class="fs-bottom-row">
+              <div class="fs-vol-box">
+                <button class="icon-btn sm" id="fsMuteBtn" data-tip="Mute"></button>
+                <div class="slider volbar" id="fsVol"><div class="s-track"><div class="s-fill"></div></div><div class="s-thumb"></div></div>
+              </div>
+              <div class="fs-tools-box">
+                <button class="lyr-pill" id="fsSleepBtn" data-tip="Sleep timer">Sleep</button>
+                <button class="lyr-tool" id="fsSyncBtn" data-tip="Lyrics offset"></button>
+                <button class="lyr-tool" id="fsEditBtn" data-tip="Edit lyrics"></button>
+              </div>
+            </div>
+
+            <div class="fs-upnext" id="fsUpNext"></div>
+          </div>
+        </div>
+
+        <!-- Right column: Cinema Synchronized Lyrics / Queue / Related & Info -->
+        <div class="fs-right" id="fsRight">
+          <div class="fs-lyrics np-lyrics word-mode" id="fsLyrics">
+            <div class="lyr-empty">Play a song to see synchronized lyrics</div>
+          </div>
+          <div class="fs-queue-pane" id="fsQueuePane" hidden>
+            <div class="fs-pane-head">
+              <div>
+                <span>Up Next in Queue</span>
+                <span class="fs-q-count" id="fsQueueCount"> · 0 songs</span>
+              </div>
+              <div class="fs-q-actions">
+                <button class="lyr-pill" id="fsQSaveBtn" data-tip="Save queue as playlist">Save</button>
+                <button class="lyr-pill" id="fsQClearBtn" data-tip="Clear upcoming queue">Clear</button>
+              </div>
+            </div>
+            <div class="fs-queue-list" id="fsQueueList"></div>
+          </div>
+          <div class="fs-vis-pane" id="fsRelatedPane" hidden>
+            <div class="fs-vis-card">
+              <div>
+                <div class="fs-pane-head" style="margin-bottom:12px">
+                  <span>Track Details &amp; Actions</span>
+                  <div class="fs-q-actions" id="fsQuickLinks"></div>
+                </div>
+                <div class="fs-vis-grid" id="fsMetaGrid"></div>
+              </div>
+              <div class="fs-rel-sec">
+                <div class="fs-pane-head" style="margin-bottom:8px">
+                  <span id="fsRelTitle">More Like This</span>
+                </div>
+                <div class="fs-queue-list" id="fsRelatedList"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ctx" id="ctx"></div>
+    <div class="tooltip" id="tooltip"></div>
+    <div class="toasts" id="toasts"></div>
+    <div class="modal-wrap" id="modal"></div>
+  </body>
+</html>
